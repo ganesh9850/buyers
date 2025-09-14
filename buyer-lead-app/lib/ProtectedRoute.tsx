@@ -1,0 +1,22 @@
+'use client'
+
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuth } from './auth/auth'
+
+export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { token } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!token) {
+      router.push('/login')
+    }
+  }, [token, router])
+
+  if (!token) {
+    return <p>Redirecting to login...</p>
+  }
+
+  return <>{children}</>
+}

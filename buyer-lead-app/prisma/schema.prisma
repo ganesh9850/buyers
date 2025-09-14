@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // change to "postgresql" if using Postgres
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  email    String   @unique
+  password String   // for demo login, maybe plain or hashed
+  buyers   Buyer[]  @relation("OwnerBuyers")
+}
+
+model Buyer {
+  id            String      @id @default(uuid())
+  fullName      String      @db.VarChar(80)
+  email         String?     @db.VarChar(320)
+  phone         String      @db.VarChar(15)
+  city          City
+  propertyType  PropertyType
+  bhk           BHK?
+  purpose       Purpose
+  budgetMin     Int?
+  budgetMax     Int?
+  timeline      Timeline
+  source        Source
+  status        Status      @default(New)
+  notes         String?     @db.Text
+  tags          String[]    @default([])
+  ownerId       String
+  owner         User        @relation(fields: [ownerId], references: [id], name: "OwnerBuyers")
+  updatedAt     DateTime    @updatedAt
+  buyerHistory  BuyerHistory[]
+
+  @@index([ownerId])
+}
+
+model BuyerHistory {
+  id         String          @id @default(uuid())
+  buyerId    String
+  changedBy  String
+  changedAt  DateTime        @default(now())
+  diff       Json
+
+  buyer      Buyer           @relation(fields: [buyerId], references: [id])
+}
+
+enum City {
+  Chandigarh
+  Mohali
+  Zirakpur
+  Panchkula
+  Other
+}
+
+enum PropertyType {
+  Apartment
+  Villa
+  Plot
+  Office
+  Retail
+}
+
+enum BHK {
+  One      // use enum names like One for 1, Two for 2 and so on, or use numeric literals
+  Two
+  Three
+  Four
+  Studio
+}
+
+enum Purpose {
+  Buy
+  Rent
+}
+
+enum Timeline {
+  ZeroToThreeM
+  ThreeToSixM
+  GreaterThanSixM
+  Exploring
+}
+
+enum Source {
+  Website
+  Referral
+  WalkIn
+  Call
+  Other
+}
+
+enum Status {
+  New
+  Qualified
+  Contacted
+  Visited
+  Negotiation
+  Converted
+  Dropped
+}
